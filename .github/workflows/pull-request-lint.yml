@@ -38,7 +38,7 @@ jobs:
       PR_BODY: ${{ github.event.pull_request.body }}
       EXPECTED: By submitting this pull request, I confirm that my contribution is made under the terms of the Apache-2.0 license
       HELP: Contributor statement missing from PR description. Please include the following text in the PR description
-    if: (github.event_name == 'pull_request' || github.event_name == 'pull_request_target')
+    if: (github.event_name == 'pull_request' || github.event_name == 'pull_request_target') && !(github.event.pull_request.user.login == 'cdklabs-automation' || github.event.pull_request.user.login == 'dependabot[bot]')
     steps:
       - id: auto_b0c7520c
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
