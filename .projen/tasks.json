@@ -510,7 +510,7 @@
           "execArgs": [
             "yarn",
             "dlx",
-            "npm-check-updates@20",
+            "npm-check-updates@22",
             "--upgrade",
             "--target=latest",
             "--peer",
@@ -552,7 +552,7 @@
           "execArgs": [
             "yarn",
             "dlx",
-            "npm-check-updates@20",
+            "npm-check-updates@22",
             "--upgrade",
             "--target=minor",
             "--cooldown=3",
