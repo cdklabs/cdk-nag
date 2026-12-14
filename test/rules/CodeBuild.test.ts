@@ -9,7 +9,7 @@ import {
   Project,
 } from 'aws-cdk-lib/aws-codebuild';
 import { Key } from 'aws-cdk-lib/aws-kms';
-import { Stack } from 'aws-cdk-lib/core';
+import { Fn, Stack } from 'aws-cdk-lib/core';
 import { TestPack, TestType, validateStack, setActivePack } from './utils';
 import {
   CodeBuildProjectEnvVarAwsCred,
@@ -263,7 +263,7 @@ describe('Amazon CodeBuild', () => {
     });
   });
 
-  describe('CodeBuildProjectSourceRepoUrl: Codebuild projects with a GitHub or BitBucket source repository utilize OAUTH', () => {
+  describe('CodeBuildProjectSourceRepoUrl: Codebuild projects do not have sign-in credentials in their source repository URLs', () => {
     const ruleId = 'CodeBuildProjectSourceRepoUrl';
     test('Noncompliance 1', () => {
       new CfnProject(stack, 'rProject1', {
@@ -277,14 +277,15 @@ describe('Amazon CodeBuild', () => {
         },
         serviceRole: 'someservicerole',
         source: {
-          type: 'NO_SOURCE',
+          type: 'BITBUCKET',
+          location: 'https://user:password@bitbucket.org/owner/repo.git',
         },
       });
       validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
     });
 
     test('Noncompliance 2', () => {
-      new CfnProject(stack, 'Project1', {
+      new CfnProject(stack, 'rProject1', {
         artifacts: {
           type: 'no_artifacts',
         },
@@ -295,10 +296,52 @@ describe('Amazon CodeBuild', () => {
         },
         serviceRole: 'someservicerole',
         source: {
-          type: 'NO_SOURCE',
-          auth: {
-            type: 'PERSONAL_ACCESS_TOKEN',
+          type: 'GITHUB',
+          location: 'https://ghp_token@github.com/owner/repo.git',
+        },
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Noncompliance 3', () => {
+      new CfnProject(stack, 'rProject1', {
+        artifacts: {
+          type: 'no_artifacts',
+        },
+        environment: {
+          computeType: 'BUILD_GENERAL1_SMALL',
+          image: 'aws/CodeBuild/standard:4.0',
+          type: 'LINUX_CONTAINER',
+        },
+        serviceRole: 'someservicerole',
+        source: {
+          type: 'CODEPIPELINE',
+        },
+        secondarySources: [
+          {
+            type: 'BITBUCKET',
+            location: 'https://user:password@bitbucket.org/owner/repo.git',
+            sourceIdentifier: 'secondary',
           },
+        ],
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Noncompliance 4', () => {
+      new CfnProject(stack, 'rProject1', {
+        artifacts: {
+          type: 'no_artifacts',
+        },
+        environment: {
+          computeType: 'BUILD_GENERAL1_SMALL',
+          image: 'aws/CodeBuild/standard:4.0',
+          type: 'LINUX_CONTAINER',
+        },
+        serviceRole: 'someservicerole',
+        source: {
+          type: 'BITBUCKET',
+          location: 'https://user@bitbucket.org/owner/repo.git',
         },
       });
       validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
@@ -316,10 +359,73 @@ describe('Amazon CodeBuild', () => {
         },
         serviceRole: 'someservicerole',
         source: {
-          type: 'NO_SOURCE',
-          auth: {
-            type: 'OAUTH',
+          type: 'BITBUCKET',
+          location: 'https://bitbucket.org/owner/repo.git',
+        },
+        secondarySources: [
+          {
+            type: 'GITHUB',
+            location: 'https://github.com/owner/repo.git',
+            sourceIdentifier: 'secondary',
           },
+        ],
+      });
+      new CfnProject(stack, 'rProject2', {
+        artifacts: {
+          type: 'CODEPIPELINE',
+        },
+        environment: {
+          computeType: 'BUILD_GENERAL1_SMALL',
+          image: 'aws/CodeBuild/standard:4.0',
+          type: 'LINUX_CONTAINER',
+        },
+        serviceRole: 'someservicerole',
+        source: {
+          type: 'CODEPIPELINE',
+        },
+      });
+      new CfnProject(stack, 'rProject3', {
+        artifacts: {
+          type: 'no_artifacts',
+        },
+        environment: {
+          computeType: 'BUILD_GENERAL1_SMALL',
+          image: 'aws/CodeBuild/standard:4.0',
+          type: 'LINUX_CONTAINER',
+        },
+        serviceRole: 'someservicerole',
+        source: {
+          type: 'NO_SOURCE',
+        },
+      });
+      new CfnProject(stack, 'rProject4', {
+        artifacts: {
+          type: 'no_artifacts',
+        },
+        environment: {
+          computeType: 'BUILD_GENERAL1_SMALL',
+          image: 'aws/CodeBuild/standard:4.0',
+          type: 'LINUX_CONTAINER',
+        },
+        serviceRole: 'someservicerole',
+        source: {
+          type: 'GITHUB',
+          location: 'https://github.com/owner/repo@v1?ref=a@b#c@d',
+        },
+      });
+      new CfnProject(stack, 'rProject5', {
+        artifacts: {
+          type: 'no_artifacts',
+        },
+        environment: {
+          computeType: 'BUILD_GENERAL1_SMALL',
+          image: 'aws/CodeBuild/standard:4.0',
+          type: 'LINUX_CONTAINER',
+        },
+        serviceRole: 'someservicerole',
+        source: {
+          type: 'CODECOMMIT',
+          location: Fn.getAtt('rRepo', 'CloneUrlHttp').toString(),
         },
       });
       validateStack(stack, ruleId, TestType.COMPLIANCE);
