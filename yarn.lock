@@ -1061,40 +1061,40 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@oozcitak/dom@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "@oozcitak/dom@npm:2.0.2"
+"@oozcitak/dom@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "@oozcitak/dom@npm:3.0.1"
   dependencies:
-    "@oozcitak/infra": "npm:^2.0.2"
-    "@oozcitak/url": "npm:^3.0.0"
-    "@oozcitak/util": "npm:^10.0.0"
-  checksum: 10c0/053dfec09c6b5a38e2deb601f97313e01184a2c6452c13767a9629aa6686749f6f9d230806c51ab213dd454465b9e0f403cb7c45e210b447d5fe059a780278cf
+    "@oozcitak/infra": "npm:^3.0.1"
+    "@oozcitak/url": "npm:^4.0.1"
+    "@oozcitak/util": "npm:^11.0.1"
+  checksum: 10c0/010796c358deda8e5d71d6b1fc451cc5d3c4074c15cf3d432541e37ea814589b89bbb5515489b4dd916e3654860a5500cf896b2065badc33936987415e31f02a
   languageName: node
   linkType: hard
 
-"@oozcitak/infra@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "@oozcitak/infra@npm:2.0.2"
+"@oozcitak/infra@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "@oozcitak/infra@npm:3.0.1"
   dependencies:
-    "@oozcitak/util": "npm:^10.0.0"
-  checksum: 10c0/26392f3cc6c0787b9256e1eaa39a4dc374dc54f437ea1e8d3314fb41f7bc2c011c3c3eac7bc58b1773968df0c2991ca41761aa12778a0ca4059f0a79002b6205
+    "@oozcitak/util": "npm:^11.0.1"
+  checksum: 10c0/c223a20ff30dfc9a1cc604fc4f26588dd3a7f1745952b4131193b5debd0547cfbc25f01aaaaf178592990e745eca595839b510a7e9942fa5328437b67474989e
   languageName: node
   linkType: hard
 
-"@oozcitak/url@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "@oozcitak/url@npm:3.0.0"
+"@oozcitak/url@npm:^4.0.1":
+  version: 4.0.2
+  resolution: "@oozcitak/url@npm:4.0.2"
   dependencies:
-    "@oozcitak/infra": "npm:^2.0.2"
-    "@oozcitak/util": "npm:^10.0.0"
-  checksum: 10c0/0a43eb9db072078f0826ea5eeefd5c398e4e47aa6f99a09b87724eed3bf018894de3e6617631547df194ec0ceb965cd5feb9bf666eb094952fed1280770b4f7a
+    "@oozcitak/infra": "npm:^3.0.1"
+    "@oozcitak/util": "npm:^11.0.1"
+  checksum: 10c0/c85ee3e5aa146b0a031144c61797bcf2231326a1ce4c9eb25825f7f30963f8bdc294e69804f5459e94b9f3c3613af542888108139a8ec3f4c50c3bfcbf1b61f2
   languageName: node
   linkType: hard
 
-"@oozcitak/util@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "@oozcitak/util@npm:10.0.0"
-  checksum: 10c0/4f143f50779790166e747c722383551af819776e7f946c9bd25b9875a128c517c91f058fb4ea11b235388eea83bf7b84a5590f882c74171e95b04487bc2b948d
+"@oozcitak/util@npm:^11.0.1, @oozcitak/util@npm:^11.0.3":
+  version: 11.0.3
+  resolution: "@oozcitak/util@npm:11.0.3"
+  checksum: 10c0/a8096d24d6fe862c52e3ab63e22f09c3cd8179854820c485b7dede6d75a43523177943409b5ecc01224e3e4546b9a48f59b2efd3c8eaa3485a64c32e55c3a834
   languageName: node
   linkType: hard
 
@@ -2099,7 +2099,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": "npm:^8"
     "@typescript-eslint/parser": "npm:^8"
     aws-cdk-lib: "npm:2.257.0"
-    cdklabs-projen-project-types: "npm:^0.6.24"
+    cdklabs-projen-project-types: "npm:^0.6.25"
     commit-and-tag-version: "npm:^13"
     constructs: "npm:10.5.1"
     eslint: "npm:^9"
@@ -2115,7 +2115,7 @@ __metadata:
     jsii-pacmak: "npm:^1.143.0"
     jsii-rosetta: "npm:5.9"
     prettier: "npm:^2.8.8"
-    projen: "npm:^0.105.24"
+    projen: "npm:^0.105.34"
     ts-jest: "npm:^27"
     ts-node: "npm:^10.9.2"
     typescript: "npm:6.0.x"
@@ -2125,15 +2125,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"cdklabs-projen-project-types@npm:^0.6.24":
-  version: 0.6.24
-  resolution: "cdklabs-projen-project-types@npm:0.6.24"
+"cdklabs-projen-project-types@npm:^0.6.25":
+  version: 0.6.25
+  resolution: "cdklabs-projen-project-types@npm:0.6.25"
   dependencies:
     yaml: "npm:^2.9.1"
   peerDependencies:
     constructs: ^10.0.0
     projen: ">=0.104.12 <1.0.0"
-  checksum: 10c0/ed6fa185fd1a0cc7aa48a73dfb06dc0ce63293c668a4af197a2da4dad7804ef1b6b2b93a091fa14d098d3bed1b1f4a7bd2b496dfb8764ec2c83517199b5d0e6c
+  checksum: 10c0/11892d270ba97c1e8eedcda04edfd1d1c83922292a8dcf2b37cba32c254c0eba9b36ceacf76093dc32fe3a1c1e2df18e4f0f859b9a35b8259cc0ada84c0844b0
   languageName: node
   linkType: hard
 
@@ -3280,10 +3280,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fast-json-patch@npm:^3.1.2":
-  version: 3.1.2
-  resolution: "fast-json-patch@npm:3.1.2"
-  checksum: 10c0/502afeb726d7e5993b725641691a1929acac4177cfcba32571801d8ac7f6a8062564e6a7153f8726261a3b4c7bc3ef951652a7ec54d6299224c65e661e100b77
+"fast-json-patch@npm:^3.1.3":
+  version: 3.1.3
+  resolution: "fast-json-patch@npm:3.1.3"
+  checksum: 10c0/a9f339593c1e2e2adb85d822b50aa021a25482addf945ade488ce1e3807f39470b1ef322226870d3973be1e2f5b1aee68d15b37218404eb89ac76e2c5c10be2f
   languageName: node
   linkType: hard
 
@@ -5878,9 +5878,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"projen@npm:^0.105.24":
-  version: 0.105.24
-  resolution: "projen@npm:0.105.24"
+"projen@npm:^0.105.34":
+  version: 0.105.34
+  resolution: "projen@npm:0.105.34"
   dependencies:
     "@iarna/toml": "npm:^2.2.5"
     case: "npm:^1.6.3"
@@ -5890,19 +5890,19 @@ __metadata:
     conventional-changelog-config-spec: "npm:^2.1.0"
     dax: "npm:^0.50.2"
     fast-glob: "npm:^3.3.3"
-    fast-json-patch: "npm:^3.1.2"
+    fast-json-patch: "npm:^3.1.3"
     ini: "npm:^2.0.0"
     parse-conflict-json: "npm:^4.0.0"
-    properties-file: "npm:^5.0.7"
+    properties-file: "npm:^5.0.8"
     semver: "npm:^7.8.6"
-    xmlbuilder2: "npm:^4.0.3"
+    xmlbuilder2: "npm:^4.1.0"
     yaml: "npm:^2.2.2"
     yargs: "npm:^17.7.3"
   peerDependencies:
     constructs: ^10.5.0
   bin:
     projen: bin/projen
-  checksum: 10c0/6bf1203fdddbe79c4f4a398e3fb51dac89d6f707f68f18ea1bc5de6abd3c66e7fbd4c08e6e87f306d68c0614419398e24d060c608a7617b395437c9d90a63f27
+  checksum: 10c0/660748e9a133cdd9d68f17f83936433be3d1c84894b4737a5af375b04465a43701745a355d8241eb5de77d4d9abbda47f2f488cf7495f6f347d7ab488536d9cd
   languageName: node
   linkType: hard
 
@@ -5916,10 +5916,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"properties-file@npm:^5.0.7":
-  version: 5.0.7
-  resolution: "properties-file@npm:5.0.7"
-  checksum: 10c0/79bc27f2ece5331755a3d18172864354817e65f35ae1a913563573f88a0ca2f99231fc147f19a258377d18ae7f84b817f5991639ed6bdf57df0fd56649f2bd88
+"properties-file@npm:^5.0.8":
+  version: 5.0.8
+  resolution: "properties-file@npm:5.0.8"
+  checksum: 10c0/21ba26b48820244ef168bf1f2553cc385d2cd029d2a01b1225849c78ce2d0f47411798e5bf7f3e7c9ed6fae7e2ed093f2fa1df37bbd0ed2e908cf7de129fad33
   languageName: node
   linkType: hard
 
@@ -7347,15 +7347,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"xmlbuilder2@npm:^4.0.3":
-  version: 4.0.3
-  resolution: "xmlbuilder2@npm:4.0.3"
+"xmlbuilder2@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "xmlbuilder2@npm:4.1.0"
   dependencies:
-    "@oozcitak/dom": "npm:^2.0.2"
-    "@oozcitak/infra": "npm:^2.0.2"
-    "@oozcitak/util": "npm:^10.0.0"
+    "@oozcitak/dom": "npm:^3.0.1"
+    "@oozcitak/infra": "npm:^3.0.1"
+    "@oozcitak/url": "npm:^4.0.1"
+    "@oozcitak/util": "npm:^11.0.3"
     js-yaml: "npm:^4.1.1"
-  checksum: 10c0/ba257ca8a29b35d916fda190659b95d861137922fc792f760223f4a3bad07b5f18c992fb3a669d3dd6de6607eff64440cda86de083fc4648e4ec6b8f6be636a0
+  checksum: 10c0/30e62c0bde2a3da7622a366965bd7c3dbf0a617a50f33bd0e4e6114097d85ebd38a39f27fdc61ff2f34f28d28b78d4a1690348bc4a00b784c4aeb5352921bfbd
   languageName: node
   linkType: hard
 
