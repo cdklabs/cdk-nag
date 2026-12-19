@@ -347,6 +347,52 @@ describe('Amazon Elastic Compute Cloud (Amazon EC2)', () => {
       });
       validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
     });
+    test('Noncompliance 6: IPv6 source', () => {
+      new CfnSecurityGroup(stack, 'rSecurityGroup', {
+        groupDescription: 'security group with RDP open to IPv6',
+        securityGroupIngress: [
+          {
+            fromPort: 3389,
+            toPort: 3389,
+            ipProtocol: 'tcp',
+            cidrIpv6: '::/0',
+          },
+        ],
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Noncompliance 7: protocol number 6', () => {
+      new CfnSecurityGroupIngress(stack, 'rIngress', {
+        ipProtocol: '6',
+        fromPort: 21,
+        toPort: 21,
+        cidrIp: '0.0.0.0/0',
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Noncompliance 8: all protocols from IPv6', () => {
+      new CfnSecurityGroupIngress(stack, 'rIngress', {
+        ipProtocol: '-1',
+        cidrIpv6: '::/0',
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Compliance 2: all protocols from private source', () => {
+      new CfnSecurityGroup(stack, 'rSecurityGroup', {
+        groupDescription: 'security group allowing all traffic from VPC',
+        securityGroupIngress: [
+          {
+            ipProtocol: '-1',
+            cidrIp: '10.0.0.0/16',
+          },
+        ],
+      });
+      new CfnSecurityGroupIngress(stack, 'rIngress', {
+        ipProtocol: '-1',
+        cidrIp: '10.0.0.0/16',
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
     test('Compliance', () => {
       new CfnSecurityGroup(stack, 'rSecurityGroup1', {
         groupDescription: 'security group with no rules',
