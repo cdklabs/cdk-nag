@@ -2092,7 +2092,7 @@ __metadata:
     "@typescript-eslint/eslint-plugin": "npm:^8"
     "@typescript-eslint/parser": "npm:^8"
     aws-cdk-lib: "npm:2.257.0"
-    cdklabs-projen-project-types: "npm:^0.6.25"
+    cdklabs-projen-project-types: "npm:^0.6.31"
     commit-and-tag-version: "npm:^13"
     constructs: "npm:10.5.1"
     eslint: "npm:^9"
@@ -2108,7 +2108,7 @@ __metadata:
     jsii-pacmak: "npm:^1.143.0"
     jsii-rosetta: "npm:5.9"
     prettier: "npm:^2.8.8"
-    projen: "npm:^0.105.34"
+    projen: "npm:^0.105.42"
     ts-jest: "npm:^27"
     ts-node: "npm:^10.9.2"
     typescript: "npm:6.0.x"
@@ -2118,15 +2118,15 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"cdklabs-projen-project-types@npm:^0.6.25":
-  version: 0.6.25
-  resolution: "cdklabs-projen-project-types@npm:0.6.25"
+"cdklabs-projen-project-types@npm:^0.6.31":
+  version: 0.6.31
+  resolution: "cdklabs-projen-project-types@npm:0.6.31"
   dependencies:
     yaml: "npm:^2.9.1"
   peerDependencies:
     constructs: ^10.0.0
     projen: ">=0.104.12 <1.0.0"
-  checksum: 10c0/11892d270ba97c1e8eedcda04edfd1d1c83922292a8dcf2b37cba32c254c0eba9b36ceacf76093dc32fe3a1c1e2df18e4f0f859b9a35b8259cc0ada84c0844b0
+  checksum: 10c0/4f7e4439725d01fc488a562671df39ceb4862d754a98188b0a79356a22dd5be90014e187e7eeef5db1a7feb2372ae9f74f51ddb38f077309c6922c1516dd8396
   languageName: node
   linkType: hard
 
@@ -3285,10 +3285,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fast-json-patch@npm:^3.1.3":
-  version: 3.1.3
-  resolution: "fast-json-patch@npm:3.1.3"
-  checksum: 10c0/a9f339593c1e2e2adb85d822b50aa021a25482addf945ade488ce1e3807f39470b1ef322226870d3973be1e2f5b1aee68d15b37218404eb89ac76e2c5c10be2f
+"fast-json-patch@npm:^3.2.0":
+  version: 3.2.0
+  resolution: "fast-json-patch@npm:3.2.0"
+  checksum: 10c0/8e2273e13baa9e502d675542bf399e802216875f053dfac4839252f019361beb46bb3e03cc8ce5858a5c60fbe0a12f0360757d105f3e5865a5d41af47fb8e69b
   languageName: node
   linkType: hard
 
@@ -5883,9 +5883,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"projen@npm:^0.105.34":
-  version: 0.105.34
-  resolution: "projen@npm:0.105.34"
+"projen@npm:^0.105.42":
+  version: 0.105.42
+  resolution: "projen@npm:0.105.42"
   dependencies:
     "@iarna/toml": "npm:^2.2.5"
     case: "npm:^1.6.3"
@@ -5895,7 +5895,7 @@ __metadata:
     conventional-changelog-config-spec: "npm:^2.1.0"
     dax: "npm:^0.50.2"
     fast-glob: "npm:^3.3.3"
-    fast-json-patch: "npm:^3.1.3"
+    fast-json-patch: "npm:^3.2.0"
     ini: "npm:^2.0.0"
     parse-conflict-json: "npm:^4.0.0"
     properties-file: "npm:^5.0.8"
@@ -5907,7 +5907,7 @@ __metadata:
     constructs: ^10.5.0
   bin:
     projen: bin/projen
-  checksum: 10c0/660748e9a133cdd9d68f17f83936433be3d1c84894b4737a5af375b04465a43701745a355d8241eb5de77d4d9abbda47f2f488cf7495f6f347d7ab488536d9cd
+  checksum: 10c0/a05807dd4b6bf9c51df2ead4509cfb769be50e269520187814d7fb978e495c1eb60526ed843585dbda61da30a2d95e5adbae15a188dab2e533a4324ae6d419d3
   languageName: node
   linkType: hard
 
