@@ -189,6 +189,12 @@ export class CdkTestStack extends Stack {
 
 </details>
 
+## CloudFront Standard Logging (v2)
+
+`CloudFrontDistributionAccessLogging` (`AwsSolutions-CFR3`) recognizes both legacy logging (the `Logging` property of the distribution) and [standard logging (v2)](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging.html). For standard logging (v2), the rule looks for an `AWS::Logs::DeliverySource` with `LogType: ACCESS_LOGS` whose `ResourceArn` references the distribution, and an `AWS::Logs::Delivery` that references that source by its name or with a `Ref` and has a `DeliveryDestinationArn`. A delivery source alone does not enable logging.
+
+The rule only checks resources in the same stack as the distribution, and ignores delivery resources that have a condition. The delivery for standard logging (v2) must be created in `us-east-1`, so if your distribution is defined in a stack in another Region, the delivery is in a different stack and the rule cannot find it. In that case, acknowledge the finding and give the reason.
+
 ## Audit Trail: CloudFormation Metadata
 
 By default, cdk-nag writes violations to CDK's `policy-validation-report.json` in the cloud assembly. If you need the v2-compatible `cdk_nag` metadata block in your synthesized CloudFormation templates (for existing compliance tooling), enable `writeSuppressionsToCloudFormation`:
