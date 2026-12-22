@@ -7,6 +7,7 @@ import { CfnResource } from 'aws-cdk-lib';
 import { IConstruct } from 'constructs';
 import { NagPackProps } from '../nag-pack';
 import { NagMessageLevel } from '../nag-rules';
+import { PCIDSS321Checks } from './pci-dss-321';
 import { APIGWXrayEnabled } from '../rules/apigw';
 import { AppSyncGraphQLRequestLogging } from '../rules/appsync';
 import {
@@ -30,11 +31,11 @@ import {
   EC2InstanceDetailedMonitoringEnabled,
 } from '../rules/ec2';
 import { ECSTaskDefinitionContainerLogging } from '../rules/ecs';
+import { EFSInBackupPlan } from '../rules/efs';
 import {
   EKSClusterControlPlaneLogs,
   EKSClusterNoEndpointPublicAccess,
 } from '../rules/eks';
-import { EFSInBackupPlan } from '../rules/efs';
 import { ElastiCacheRedisClusterAutomaticBackup } from '../rules/elasticache';
 import { KinesisDataStreamSSE } from '../rules/kinesis';
 import { MSKBrokerToBrokerTLS } from '../rules/msk';
@@ -47,7 +48,6 @@ import { RDSInBackupPlan, RDSInstanceBackupEnabled } from '../rules/rds';
 import { RedshiftBackupEnabled } from '../rules/redshift';
 import { S3BucketDefaultLockEnabled } from '../rules/s3';
 import { StepFunctionStateMachineAllLogsToCloudWatch } from '../rules/stepfunctions';
-import { PCIDSS321Checks } from './pci-dss-321';
 
 /**
  * Check for PCI DSS 4.0 compliance.
