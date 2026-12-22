@@ -4,6 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 */
 export { default as ALBHttpDropInvalidHeaderEnabled } from './ALBHttpDropInvalidHeaderEnabled';
 export { default as ALBHttpToHttpsRedirection } from './ALBHttpToHttpsRedirection';
+export { default as ALBDesyncModeCheck } from './ALBDesyncModeCheck';
 export { default as ALBWAFEnabled } from './ALBWAFEnabled';
 export { default as CLBNoInboundHttpHttps } from './CLBNoInboundHttpHttps';
 export { default as CLBConnectionDraining } from './CLBConnectionDraining';

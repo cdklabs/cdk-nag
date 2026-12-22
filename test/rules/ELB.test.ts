@@ -22,6 +22,7 @@ import { CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 import { Stack } from 'aws-cdk-lib/core';
 import { validateStack, TestType, TestPack, setActivePack } from './utils';
 import {
+  ALBDesyncModeCheck,
   ALBHttpDropInvalidHeaderEnabled,
   ALBHttpToHttpsRedirection,
   ALBWAFEnabled,
@@ -36,6 +37,7 @@ import {
 } from '../../src/rules/elb';
 
 const testPack = new TestPack([
+  ALBDesyncModeCheck,
   ALBHttpDropInvalidHeaderEnabled,
   ALBHttpToHttpsRedirection,
   ALBWAFEnabled,
@@ -56,6 +58,35 @@ beforeEach(() => {
 });
 
 describe('Elastic Load Balancing', () => {
+  describe('ALBDesyncModeCheck: ALBs use a defensive or strictest desync mitigation mode', () => {
+    const ruleId = 'ALBDesyncModeCheck';
+    test('Noncompliance: monitor mode', () => {
+      const alb = new ApplicationLoadBalancer(stack, 'rALB', {
+        vpc: new Vpc(stack, 'rVPC'),
+      });
+      alb.setAttribute('routing.http.desync_mitigation_mode', 'monitor');
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Compliance: strictest mode', () => {
+      const alb = new ApplicationLoadBalancer(stack, 'rALB', {
+        vpc: new Vpc(stack, 'rVPC'),
+      });
+      alb.setAttribute('routing.http.desync_mitigation_mode', 'strictest');
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance: default mode', () => {
+      new ApplicationLoadBalancer(stack, 'rALB', {
+        vpc: new Vpc(stack, 'rVPC'),
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Not applicable: NLB', () => {
+      new NetworkLoadBalancer(stack, 'rNLB', {
+        vpc: new Vpc(stack, 'rVPC'),
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+  });
   describe('ALBHttpDropInvalidHeaderEnabled: Load balancers have invalid HTTP header dropping enabled', () => {
     const ruleId = 'ALBHttpDropInvalidHeaderEnabled';
     test('Noncompliance 1', () => {
