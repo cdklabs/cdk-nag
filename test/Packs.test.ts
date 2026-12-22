@@ -11,6 +11,7 @@ import {
   NIST80053R4Checks,
   NIST80053R5Checks,
   NagMessageLevel,
+  PCIDSS400Checks,
   PCIDSS321Checks,
   ServerlessChecks,
 } from '../src';
@@ -545,6 +546,7 @@ describe('Check NagPack Details', () => {
     test('Pack contains expected warning and error rules', () => {
       const expectedWarnings = ['PCI.DSS.321-VPCDefaultSecurityGroupClosed'];
       const expectedErrors = [
+        'PCI.DSS.321-ALBDesyncModeCheck',
         'PCI.DSS.321-ALBHttpDropInvalidHeaderEnabled',
         'PCI.DSS.321-ALBHttpToHttpsRedirection',
         'PCI.DSS.321-ALBWAFEnabled',
@@ -621,6 +623,48 @@ describe('Check NagPack Details', () => {
       pack.validateScope(app);
       expect(pack.actualWarnings.sort()).toEqual(expectedWarnings.sort());
       expect(pack.actualErrors.sort()).toEqual(expectedErrors.sort());
+    });
+  });
+  describe('PCI-DSS-4.0', () => {
+    class PCIDSS400ChecksExtended extends PCIDSS400Checks {
+      actualWarnings = new Array<string>();
+      actualErrors = new Array<string>();
+      applyRule(params: IApplyRule): void {
+        const ruleSuffix = params.ruleSuffixOverride
+          ? params.ruleSuffixOverride
+          : params.rule.name;
+        const ruleId = `${pack.readPackName}-${ruleSuffix}`;
+        if (params.level === NagMessageLevel.WARN) {
+          this.actualWarnings.push(ruleId);
+        } else {
+          this.actualErrors.push(ruleId);
+        }
+      }
+    }
+    const pack = new PCIDSS400ChecksExtended();
+    test('Pack Name is correct', () => {
+      expect(pack.readPackName).toStrictEqual('PCI.DSS.400');
+      expect(pack.name).toStrictEqual('PCI.DSS.400');
+    });
+    test('Pack includes PCI DSS 3.2.1 and PCI DSS 4.0 checks', () => {
+      jest.spyOn(pack, 'applyRule');
+      const app = new App();
+      const stack = new Stack(app, 'TestStack');
+      new CfnResource(stack, 'rTestResource', { type: 'foo' });
+      pack.validateScope(app);
+      expect(pack.actualErrors).toContain('PCI.DSS.400-EC2RestrictedSSH');
+      expect(pack.actualErrors).toContain('PCI.DSS.400-ALBDesyncModeCheck');
+      expect(pack.actualErrors).toContain('PCI.DSS.400-EC2IMDSv2Enabled');
+      expect(pack.actualErrors).toContain(
+        'PCI.DSS.400-CloudFrontDistributionAccessLogging'
+      );
+      expect(pack.actualErrors).toContain(
+        'PCI.DSS.400-CodeBuildProjectKMSEncryptedArtifacts'
+      );
+      expect(pack.actualErrors).toContain('PCI.DSS.400-NeptuneClusterIAMAuth');
+      expect(pack.actualErrors).toContain(
+        'PCI.DSS.400-S3BucketDefaultLockEnabled'
+      );
     });
   });
   describe('Serverless', () => {

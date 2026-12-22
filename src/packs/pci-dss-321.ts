@@ -41,6 +41,7 @@ import {
 import { ECSTaskDefinitionUserForHostMode } from '../rules/ecs';
 import { EFSEncrypted } from '../rules/efs';
 import {
+  ALBDesyncModeCheck,
   ALBHttpDropInvalidHeaderEnabled,
   ALBHttpToHttpsRedirection,
   ALBWAFEnabled,
@@ -112,7 +113,7 @@ import { WAFv2LoggingEnabled } from '../rules/waf';
  * Based on the PCI DSS 3.2.1 AWS operational best practices: https://docs.aws.amazon.com/config/latest/developerguide/operational-best-practices-for-pci-dss.html
  */
 export class PCIDSS321Checks extends NagPack {
-  public readonly name = 'PCI.DSS.321';
+  public readonly name: string = 'PCI.DSS.321';
 
   constructor(scope?: IConstruct, props?: NagPackProps) {
     super(scope, props);
@@ -391,6 +392,14 @@ export class PCIDSS321Checks extends NagPack {
    * @param ignores list of ignores for the resource
    */
   private checkELB(node: CfnResource): void {
+    this.applyRule({
+      info: 'The ALB does not have a defensive or strictest desync mitigation mode configured - (Control IDs: 1.3, 2.2.3, 6.6).',
+      explanation:
+        'Configure Application Load Balancers to use the defensive or strictest desync mitigation mode to protect against HTTP request desynchronization.',
+      level: NagMessageLevel.ERROR,
+      rule: ALBDesyncModeCheck,
+      node: node,
+    });
     this.applyRule({
       info: 'The ALB does not have invalid HTTP header dropping enabled - (Control IDs: 4.1, 8.2.1).',
       explanation:

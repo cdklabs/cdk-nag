@@ -1106,6 +1106,145 @@ The version of the plugin, following the Semantic Versioning specification (see 
 ---
 
 
+### PCIDSS400Checks <a name="PCIDSS400Checks" id="cdk-nag.PCIDSS400Checks"></a>
+
+- *Implements:* aws-cdk-lib.IPolicyValidationPlugin
+
+Check for PCI DSS 4.0 compliance. Includes PCI DSS 3.2.1 checks that are not covered by the PCI DSS 4.0 AWS Config pack. Based on the AWS operational best practices: https://docs.aws.amazon.com/config/latest/developerguide/operational-best-practices-for-pci-dss-v4-including-global-resource-types.html.
+
+#### Initializers <a name="Initializers" id="cdk-nag.PCIDSS400Checks.Initializer"></a>
+
+```typescript
+import { PCIDSS400Checks } from 'cdk-nag'
+
+new PCIDSS400Checks(scope?: IConstruct, props?: NagPackProps)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#cdk-nag.PCIDSS400Checks.Initializer.parameter.scope">scope</a></code> | <code>constructs.IConstruct</code> | *No description.* |
+| <code><a href="#cdk-nag.PCIDSS400Checks.Initializer.parameter.props">props</a></code> | <code><a href="#cdk-nag.NagPackProps">NagPackProps</a></code> | *No description.* |
+
+---
+
+##### `scope`<sup>Optional</sup> <a name="scope" id="cdk-nag.PCIDSS400Checks.Initializer.parameter.scope"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+##### `props`<sup>Optional</sup> <a name="props" id="cdk-nag.PCIDSS400Checks.Initializer.parameter.props"></a>
+
+- *Type:* <a href="#cdk-nag.NagPackProps">NagPackProps</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#cdk-nag.PCIDSS400Checks.validate">validate</a></code> | Entry point called by the CDK validation framework. |
+| <code><a href="#cdk-nag.PCIDSS400Checks.validateScope">validateScope</a></code> | Validate a construct tree directly. |
+
+---
+
+##### `validate` <a name="validate" id="cdk-nag.PCIDSS400Checks.validate"></a>
+
+```typescript
+public validate(context: IPolicyValidationContext): PolicyValidationPluginReport
+```
+
+Entry point called by the CDK validation framework.
+
+Requires `appConstruct` to be present on the context (CDK core change).
+For testing or direct invocation, use `validateScope(scope)`.
+
+###### `context`<sup>Required</sup> <a name="context" id="cdk-nag.PCIDSS400Checks.validate.parameter.context"></a>
+
+- *Type:* aws-cdk-lib.IPolicyValidationContext
+
+---
+
+##### `validateScope` <a name="validateScope" id="cdk-nag.PCIDSS400Checks.validateScope"></a>
+
+```typescript
+public validateScope(scope: IConstruct): PolicyValidationPluginReport
+```
+
+Validate a construct tree directly.
+
+This is the primary entry point
+for testing and for CDK versions that do not yet provide `appConstruct` on
+`IPolicyValidationContext`.
+
+###### `scope`<sup>Required</sup> <a name="scope" id="cdk-nag.PCIDSS400Checks.validateScope.parameter.scope"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#cdk-nag.PCIDSS400Checks.property.name">name</a></code> | <code>string</code> | The name of the plugin that will be displayed in the validation report. |
+| <code><a href="#cdk-nag.PCIDSS400Checks.property.readPackName">readPackName</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#cdk-nag.PCIDSS400Checks.property.ruleIds">ruleIds</a></code> | <code>string[]</code> | The list of rule IDs that the plugin will evaluate. |
+| <code><a href="#cdk-nag.PCIDSS400Checks.property.version">version</a></code> | <code>string</code> | The version of the plugin, following the Semantic Versioning specification (see https://semver.org/). This version is used for analytics purposes, to measure the usage of different plugins and different versions. The value of this property should be kept in sync with the actual version of the software package. If the version is not provided or is not a valid semantic version, it will be reported as `0.0.0`. |
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="cdk-nag.PCIDSS400Checks.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+The name of the plugin that will be displayed in the validation report.
+
+---
+
+##### `readPackName`<sup>Required</sup> <a name="readPackName" id="cdk-nag.PCIDSS400Checks.property.readPackName"></a>
+
+```typescript
+public readonly readPackName: string;
+```
+
+- *Type:* string
+
+---
+
+##### `ruleIds`<sup>Optional</sup> <a name="ruleIds" id="cdk-nag.PCIDSS400Checks.property.ruleIds"></a>
+
+```typescript
+public readonly ruleIds: string[];
+```
+
+- *Type:* string[]
+
+The list of rule IDs that the plugin will evaluate.
+
+Used for analytics
+purposes.
+
+---
+
+##### `version`<sup>Optional</sup> <a name="version" id="cdk-nag.PCIDSS400Checks.property.version"></a>
+
+```typescript
+public readonly version: string;
+```
+
+- *Type:* string
+
+The version of the plugin, following the Semantic Versioning specification (see https://semver.org/). This version is used for analytics purposes, to measure the usage of different plugins and different versions. The value of this property should be kept in sync with the actual version of the software package. If the version is not provided or is not a valid semantic version, it will be reported as `0.0.0`.
+
+---
+
+
 ### ServerlessChecks <a name="ServerlessChecks" id="cdk-nag.ServerlessChecks"></a>
 
 - *Implements:* aws-cdk-lib.IPolicyValidationPlugin
