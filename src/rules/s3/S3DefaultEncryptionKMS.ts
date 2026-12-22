@@ -32,7 +32,8 @@ export default Object.defineProperty(
           node,
           defaultEncryption.sseAlgorithm
         );
-        if (sseAlgorithm.toLowerCase() != 'aws:kms') {
+        const algorithm = sseAlgorithm.toLowerCase();
+        if (algorithm != 'aws:kms' && algorithm != 'aws:kms:dsse') {
           return NagRuleCompliance.NON_COMPLIANT;
         }
       }
