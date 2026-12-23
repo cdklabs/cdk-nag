@@ -48,17 +48,17 @@ export function myRule(node: CfnResource): NagRuleResult {
 
 In many cases you may find that you may have to deal with [Tokenized values](https://docs.aws.amazon.com/cdk/v2/guide/tokens.html) when creating a rule. `cdk-nag` provides the `NagRules` class to help resolve tokens when an the resolved value of a Token must be known to pass rule validation.
 
-When using `NagRules` helper function, if a Tokenized value can not be resolved to a specific value (ex. the token resolves to a [CloudFormation Intrinsic function](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference.html)) you will see a `CdkNagValidationFailure` in the `cdk-nag` cli output for a given resource.
+When using `NagRules` helper function, if a Tokenized value can not be resolved to a specific value (ex. the token resolves to a [CloudFormation Intrinsic function](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference.html)) you will see a violation of the rule for the given resource, with a description that starts with `Rule threw an error during validation.`
 
 A list of `NagRules` functions can be [found in the API documentation](../API.md#nag-rules).
 
 ## Naming a Rule
 
-A `cdk-nag` rule validation error contains both the [NagPack](./NagPack.md) name and a rule name. You can set a default rule name and/or override the rule name when applying the rule in pack.
+A `cdk-nag` rule ID contains both the [NagPack](./NagPack.md) name and a rule name. It is the `ruleName` of a violation in the validation report. You can set a default rule name and/or override the rule name when applying the rule in pack.
 
 ```bash
-# An example cdk-nag message.
-Error at /StackName/Resource] NagPackName-RuleName: Information.
+# An example cdk-nag rule ID.
+NagPackName-RuleName
 ```
 
 ### Setting the Default Name
@@ -98,21 +98,22 @@ import { NagMessageLevel, NagPack, NagPackProps } from 'cdk-nag';
 import { myRule } from './MyRule';
 
 export class ExampleChecks extends NagPack {
-  constructor(props?: NagPackProps) {
-    super(props);
+  public readonly name = 'Example';
+
+  constructor(scope?: IConstruct, props?: NagPackProps) {
+    super(scope, props);
     this.packName = 'Example';
   }
-  public visit(node: IConstruct): void {
-    if (node instanceof CfnResource) {
-      this.applyRule({
-        ruleSuffixOverride: 'OverriddenName',
-        info: 'My brief info.',
-        explanation: 'My detailed explanation.',
-        level: NagMessageLevel.ERROR,
-        rule: myRule,
-        node: node,
-      });
-    }
+
+  protected checkResource(node: CfnResource): void {
+    this.applyRule({
+      ruleSuffixOverride: 'OverriddenName',
+      info: 'My brief info.',
+      explanation: 'My detailed explanation.',
+      level: NagMessageLevel.ERROR,
+      rule: myRule,
+      node: node,
+    });
   }
 }
 ```
