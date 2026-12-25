@@ -238,6 +238,27 @@ describe('AWS Identity and Access Management Service (AWS IAM)', () => {
       );
       validateStack(stack, ruleId, TestType.COMPLIANCE);
     });
+
+    test('Noncompliance 4: NotAction statements report findings instead of throwing', () => {
+      new ManagedPolicy(stack, 'ManagedPolicy').addStatements(
+        new PolicyStatement({
+          notActions: ['iam:Put*Policy'],
+          resources: ['*'],
+        })
+      );
+      const report = testPack.validateScope(stack);
+      expect(
+        report.violations.some((violation) =>
+          violation.description.includes('threw an error')
+        )
+      ).toBe(false);
+      validateStack(
+        stack,
+        `${ruleId}[Action::NotAction]`,
+        TestType.NON_COMPLIANCE
+      );
+      validateStack(stack, `${ruleId}[Resource::*]`, TestType.NON_COMPLIANCE);
+    });
   });
 
   describe('IAMPolicyNoStatementsWithAdminAccess: IAM policies do not grant admin access', () => {
