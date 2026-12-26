@@ -910,6 +910,23 @@ describe('Amazon Elastic Compute Cloud (Amazon EC2)', () => {
         });
         validateStack(stack, ruleId, TestType.COMPLIANCE);
       });
+      test('Compliance 6 - Launch template referenced by ID, with a noncompliant template defined first', () => {
+        new CfnLaunchTemplate(stack, 'Bad', {
+          launchTemplateData: { metadataOptions: { httpTokens: 'optional' } },
+        });
+        const good = new CfnLaunchTemplate(stack, 'Good', {
+          launchTemplateData: { metadataOptions: { httpTokens: 'required' } },
+        });
+        new CfnAutoScalingGroup(stack, 'ASG', {
+          maxSize: '1',
+          minSize: '1',
+          launchTemplate: {
+            version: good.attrLatestVersionNumber,
+            launchTemplateId: good.ref,
+          },
+        });
+        validateStack(stack, ruleId, TestType.COMPLIANCE);
+      });
     });
   });
 });
@@ -1329,6 +1346,31 @@ describe('Amazon Elastic Block Store (EBS)', () => {
         blockDeviceMappings: [
           { deviceName: 'device', ebs: { encrypted: true } },
         ],
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance 8 - CfnLaunchTemplate referenced by ID, with an unencrypted template defined first', () => {
+      new CfnLaunchTemplate(stack, 'Bad', {
+        launchTemplateData: {
+          blockDeviceMappings: [
+            { deviceName: 'device', ebs: { encrypted: false } },
+          ],
+        },
+      });
+      const good = new CfnLaunchTemplate(stack, 'Good', {
+        launchTemplateData: {
+          blockDeviceMappings: [
+            { deviceName: 'device', ebs: { encrypted: true } },
+          ],
+        },
+      });
+      new CfnAutoScalingGroup(stack, 'Asg', {
+        launchTemplate: {
+          version: good.attrLatestVersionNumber,
+          launchTemplateId: good.ref,
+        },
+        minSize: '1',
+        maxSize: '1',
       });
       validateStack(stack, ruleId, TestType.COMPLIANCE);
     });
