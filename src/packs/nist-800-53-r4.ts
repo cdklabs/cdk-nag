@@ -264,9 +264,9 @@ export class NIST80053R4Checks extends NagPack {
       node: node,
     });
     this.applyRule({
-      info: 'The CodeBuild project which utilizes either a GitHub or BitBucket source repository does not utilize OAuth - (Control ID: SA-3(a)).',
+      info: 'The CodeBuild project has sign-in credentials in a source repository URL - (Control ID: SA-3(a)).',
       explanation:
-        'OAuth is the most secure method of authenticating your CodeBuild application. Use OAuth instead of personal access tokens or a user name and password to grant authorization for accessing GitHub or Bitbucket repositories.',
+        'Credentials in a source repository URL are stored in plain text in the project configuration. Remove the user name, password or token from the URL and let CodeBuild authenticate with a source credential, such as an AWS CodeConnections connection or OAuth.',
       level: NagMessageLevel.ERROR,
       rule: CodeBuildProjectSourceRepoUrl,
       node: node,
