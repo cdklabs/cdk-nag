@@ -647,6 +647,20 @@ describe('Amazon Simple Storage Service (S3)', () => {
       new Bucket(stack, 'rBucket', { encryption: BucketEncryption.KMS });
       validateStack(stack, ruleId, TestType.COMPLIANCE);
     });
+    test('Compliance: sseAlgorithm is aws:kms:dsse', () => {
+      new CfnBucket(stack, 'Bucket', {
+        bucketEncryption: {
+          serverSideEncryptionConfiguration: [
+            {
+              serverSideEncryptionByDefault: {
+                sseAlgorithm: 'aws:kms:dsse',
+              },
+            },
+          ],
+        },
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
   });
 
   describe('S3WebBucketOAIAccess: S3 static website buckets do not have an open world bucket policy and use CloudFront Origin Access Identities in the bucket policy for limited getObject and/or putObject permissions', () => {
