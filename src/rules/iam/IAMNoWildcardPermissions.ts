@@ -24,9 +24,10 @@ interface IAMPolicyDocument {
 }
 
 interface IAMPolicyStatement {
-  Action: string | string[];
+  Action?: string | string[];
+  NotAction?: string | string[];
   Effect: 'Allow' | 'Deny';
-  Resource: unknown;
+  Resource?: unknown;
 }
 
 /**
@@ -74,11 +75,15 @@ const analyzePolicy = (policy: IAMPolicyDocument): NagRuleFindings => {
   for (const statement of policy.Statement ?? []) {
     // we don't report on denys
     if (statement.Effect === 'Allow') {
-      const actions = normalizeArray(statement.Action);
+      const actions = normalizeArray(statement.Action)
+        .filter((action): action is string => typeof action === 'string')
+        .filter((action) => action.includes('*'));
       actions
-        .filter((action) => action.includes('*'))
         .map((action) => `Action::${action}`)
         .forEach((action) => result.add(action));
+      if (statement.NotAction !== undefined) {
+        result.add('Action::NotAction');
+      }
       const resources = normalizeArray(statement.Resource);
       resources
         .map(flattenCfnReference)

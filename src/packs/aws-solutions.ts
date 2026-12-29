@@ -1220,7 +1220,7 @@ export class AwsSolutionsChecks extends NagPack {
       info: 'The IAM entity contains wildcard permissions and does not have a cdk-nag rule suppression with evidence for those permission.',
       explanation:
         'Metadata explaining the evidence (e.g. via supporting links) for wildcard permissions allows for transparency to operators. ' +
-        "This is a granular rule that returns individual findings that can be suppressed with 'appliesTo'. The findings are in the format 'Action::<action>' for policy actions and 'Resource::<resource>' for resources. Example: appliesTo: ['Action::s3:*'].",
+        "This is a granular rule that returns individual findings that can be suppressed with 'appliesTo'. The findings are in the format 'Action::<action>' for policy actions, 'Action::NotAction' for policies that grant actions via NotAction, and 'Resource::<resource>' for resources. Example: appliesTo: ['Action::s3:*'].",
       level: NagMessageLevel.ERROR,
       rule: IAMNoWildcardPermissions,
       node: node,
