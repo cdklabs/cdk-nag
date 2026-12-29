@@ -808,6 +808,23 @@ describe('Amazon Elastic Compute Cloud (Amazon EC2)', () => {
         });
         validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
       });
+      test('Noncompliance 9 - Launch template referenced by ID, with a compliant template defined first', () => {
+        new CfnLaunchTemplate(stack, 'Good', {
+          launchTemplateData: { metadataOptions: { httpTokens: 'required' } },
+        });
+        const bad = new CfnLaunchTemplate(stack, 'Bad', {
+          launchTemplateData: { metadataOptions: { httpTokens: 'optional' } },
+        });
+        new CfnAutoScalingGroup(stack, 'ASG', {
+          maxSize: '1',
+          minSize: '1',
+          launchTemplate: {
+            version: bad.attrLatestVersionNumber,
+            launchTemplateId: bad.ref,
+          },
+        });
+        validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+      });
       test('Compliance 1', () => {
         const launchTemplate = new CfnLaunchTemplate(stack, 'LaunchTemplate', {
           launchTemplateData: {
@@ -890,6 +907,23 @@ describe('Amazon Elastic Compute Cloud (Amazon EC2)', () => {
         new AutoScalingGroup(stack, 'ASG', {
           vpc: new Vpc(stack, 'Vpc'),
           launchTemplate: launchTemplate,
+        });
+        validateStack(stack, ruleId, TestType.COMPLIANCE);
+      });
+      test('Compliance 6 - Launch template referenced by ID, with a noncompliant template defined first', () => {
+        new CfnLaunchTemplate(stack, 'Bad', {
+          launchTemplateData: { metadataOptions: { httpTokens: 'optional' } },
+        });
+        const good = new CfnLaunchTemplate(stack, 'Good', {
+          launchTemplateData: { metadataOptions: { httpTokens: 'required' } },
+        });
+        new CfnAutoScalingGroup(stack, 'ASG', {
+          maxSize: '1',
+          minSize: '1',
+          launchTemplate: {
+            version: good.attrLatestVersionNumber,
+            launchTemplateId: good.ref,
+          },
         });
         validateStack(stack, ruleId, TestType.COMPLIANCE);
       });
@@ -1015,6 +1049,7 @@ describe('Amazon Elastic Block Store (EBS)', () => {
     });
     test('Noncompliance 9 - CfnLaunchTemplate used by CfnAutoScalingGroup', () => {
       const launchTemplate = new CfnLaunchTemplate(stack, 'LaunchTemplate', {
+        launchTemplateName: 'LaunchTemplate',
         launchTemplateData: {},
       });
       new CfnAutoScalingGroup(stack, 'Asg', {
@@ -1149,6 +1184,31 @@ describe('Amazon Elastic Block Store (EBS)', () => {
       });
       validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
     });
+    test('Noncompliance 20 - CfnLaunchTemplate referenced by ID, with an encrypted template defined first', () => {
+      new CfnLaunchTemplate(stack, 'Good', {
+        launchTemplateData: {
+          blockDeviceMappings: [
+            { deviceName: 'device', ebs: { encrypted: true } },
+          ],
+        },
+      });
+      const bad = new CfnLaunchTemplate(stack, 'Bad', {
+        launchTemplateData: {
+          blockDeviceMappings: [
+            { deviceName: 'device', ebs: { encrypted: false } },
+          ],
+        },
+      });
+      new CfnAutoScalingGroup(stack, 'Asg', {
+        launchTemplate: {
+          version: bad.attrLatestVersionNumber,
+          launchTemplateId: bad.ref,
+        },
+        minSize: '1',
+        maxSize: '1',
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
     test('Compliance 1 - Volume', () => {
       new Volume(stack, 'Volume1', {
         availabilityZone: stack.availabilityZones[0],
@@ -1187,6 +1247,7 @@ describe('Amazon Elastic Block Store (EBS)', () => {
         launchTemplate: launchTemplate1,
       });
       const launchTemplate2 = new CfnLaunchTemplate(stack, 'LaunchTemplate2', {
+        launchTemplateName: 'LaunchTemplate2',
         launchTemplateData: {
           blockDeviceMappings: [{ ebs: { encrypted: true } }],
         },
@@ -1270,6 +1331,46 @@ describe('Amazon Elastic Block Store (EBS)', () => {
         blockDeviceMappings: [
           { deviceName: 'device', ebs: { encrypted: true } },
         ],
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance 7 - CfnInstance without a launch template, in a stack with an unrelated launch template', () => {
+      new CfnLaunchTemplate(stack, 'Unrelated', {
+        launchTemplateData: {
+          blockDeviceMappings: [
+            { deviceName: 'device', ebs: { encrypted: true } },
+          ],
+        },
+      });
+      new CfnInstance(stack, 'Instance', {
+        blockDeviceMappings: [
+          { deviceName: 'device', ebs: { encrypted: true } },
+        ],
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance 8 - CfnLaunchTemplate referenced by ID, with an unencrypted template defined first', () => {
+      new CfnLaunchTemplate(stack, 'Bad', {
+        launchTemplateData: {
+          blockDeviceMappings: [
+            { deviceName: 'device', ebs: { encrypted: false } },
+          ],
+        },
+      });
+      const good = new CfnLaunchTemplate(stack, 'Good', {
+        launchTemplateData: {
+          blockDeviceMappings: [
+            { deviceName: 'device', ebs: { encrypted: true } },
+          ],
+        },
+      });
+      new CfnAutoScalingGroup(stack, 'Asg', {
+        launchTemplate: {
+          version: good.attrLatestVersionNumber,
+          launchTemplateId: good.ref,
+        },
+        minSize: '1',
+        maxSize: '1',
       });
       validateStack(stack, ruleId, TestType.COMPLIANCE);
     });

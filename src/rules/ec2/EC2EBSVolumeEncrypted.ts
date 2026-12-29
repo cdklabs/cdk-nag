@@ -32,8 +32,14 @@ export default Object.defineProperty(
           if (
             isMatchingLaunchTemplate(
               child,
-              launchTemplate.launchTemplateName,
-              launchTemplate.launchTemplateId
+              NagRules.resolveResourceFromIntrinsic(
+                node,
+                launchTemplate?.launchTemplateName
+              ),
+              NagRules.resolveResourceFromIntrinsic(
+                node,
+                launchTemplate?.launchTemplateId
+              )
             )
           ) {
             const instanceLaunchTemplateState =
@@ -84,8 +90,14 @@ export default Object.defineProperty(
           if (
             isMatchingLaunchTemplate(
               child,
-              launchTemplate.launchTemplateName,
-              launchTemplate.launchTemplateId
+              NagRules.resolveResourceFromIntrinsic(
+                node,
+                launchTemplate?.launchTemplateName
+              ),
+              NagRules.resolveResourceFromIntrinsic(
+                node,
+                launchTemplate?.launchTemplateId
+              )
             )
           ) {
             if (
@@ -118,7 +130,8 @@ function isMatchingLaunchTemplate(
   launchTemplateId?: string | undefined
 ): boolean {
   return (
-    launchTemplateName === node.launchTemplateName ||
+    (launchTemplateName !== undefined &&
+      launchTemplateName === node.launchTemplateName) ||
     launchTemplateId === NagRules.resolveResourceFromIntrinsic(node, node.ref)
   );
 }

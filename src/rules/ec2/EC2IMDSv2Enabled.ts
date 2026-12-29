@@ -104,7 +104,8 @@ function isMatchingLaunchTemplate(
   launchTemplateId?: string | undefined
 ): boolean {
   return (
-    launchTemplateName === node.launchTemplateName ||
+    (launchTemplateName !== undefined &&
+      launchTemplateName === node.launchTemplateName) ||
     launchTemplateId === NagRules.resolveResourceFromIntrinsic(node, node.ref)
   );
 }
