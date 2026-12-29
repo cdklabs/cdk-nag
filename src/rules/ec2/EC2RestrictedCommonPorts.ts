@@ -59,11 +59,15 @@ function testPort(
   //Does this rule apply to TCP traffic?
   const ipProtocol = NagRules.resolveIfPrimitive(node, rule.ipProtocol);
   const cidrIp = NagRules.resolveIfPrimitive(node, rule.cidrIp);
+  const cidrIpv6 = NagRules.resolveIfPrimitive(node, rule.cidrIpv6);
   const fromPort = NagRules.resolveIfPrimitive(node, rule.fromPort);
   const toPort = NagRules.resolveIfPrimitive(node, rule.toPort);
-  if (ipProtocol === 'tcp') {
-    //Does this rule allow all IPv4 addresses (unrestricted access)?
-    if (cidrIp != undefined && cidrIp.includes('/0')) {
+  //Does this rule allow all IPv4 or IPv6 addresses (unrestricted access)?
+  const unrestricted =
+    (cidrIp != undefined && cidrIp.includes('/0')) ||
+    (cidrIpv6 != undefined && cidrIpv6.includes('/0'));
+  if (ipProtocol === 'tcp' || ipProtocol === '6') {
+    if (unrestricted) {
       //Is a port range specified?
       if (fromPort != undefined && toPort != undefined) {
         if (
@@ -81,7 +85,7 @@ function testPort(
     }
   }
   //Are all ports allowed?
-  if (ipProtocol === '-1') {
+  if (ipProtocol === '-1' && unrestricted) {
     return false;
   }
   return true;
