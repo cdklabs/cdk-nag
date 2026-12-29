@@ -12,9 +12,16 @@ import {
   OriginSslPolicy,
 } from 'aws-cdk-lib/aws-cloudfront';
 import { HttpOrigin, S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
+import {
+  CfnDelivery,
+  CfnDeliveryDestination,
+  CfnDeliverySource,
+  LogGroup,
+} from 'aws-cdk-lib/aws-logs';
 import { Bucket } from 'aws-cdk-lib/aws-s3';
 import { CfnWebACL } from 'aws-cdk-lib/aws-wafv2';
-import { Stack } from 'aws-cdk-lib/core';
+import { CfnCondition, Fn, NestedStack, Stack } from 'aws-cdk-lib/core';
+import { Construct } from 'constructs';
 import { TestPack, TestType, validateStack, setActivePack } from './utils';
 import {
   CloudFrontDistributionAccessLogging,
@@ -45,6 +52,37 @@ beforeEach(() => {
 describe('Amazon CloudFront', () => {
   describe('CloudFrontDistributionAccessLogging: CloudFront distributions have access logging enabled', () => {
     const ruleId = 'CloudFrontDistributionAccessLogging';
+    const newDistribution = (scope: Construct, id: string) =>
+      new Distribution(scope, id, {
+        defaultBehavior: { origin: new HttpOrigin('example.com') },
+      });
+    const newDeliverySource = (
+      scope: Construct,
+      id: string,
+      resourceArn: string,
+      logType = 'ACCESS_LOGS'
+    ) =>
+      new CfnDeliverySource(scope, id, {
+        name: `${id}-source`,
+        logType,
+        resourceArn,
+      });
+    const newDelivery = (
+      scope: Construct,
+      id: string,
+      deliverySourceName: string,
+      deliveryDestinationArn?: string
+    ) =>
+      new CfnDelivery(scope, id, {
+        deliverySourceName,
+        deliveryDestinationArn:
+          deliveryDestinationArn ??
+          new CfnDeliveryDestination(scope, `${id}Destination`, {
+            name: `${id}-destination`,
+            destinationResourceArn: new LogGroup(scope, `${id}LogGroup`)
+              .logGroupArn,
+          }).attrArn,
+      });
     test('Noncompliance 1', () => {
       new Distribution(stack, 'Distribution', {
         defaultBehavior: {
@@ -131,6 +169,111 @@ describe('Amazon CloudFront', () => {
         },
         tags: [{ key: 'foo', value: 'bar' }],
       });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Noncompliance: standard logging (v2) delivery source without a delivery', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      newDeliverySource(stack, 'Source', distribution.distributionArn);
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Noncompliance: standard logging (v2) delivery without a destination', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      const source = newDeliverySource(
+        stack,
+        'Source',
+        distribution.distributionArn
+      );
+      newDelivery(stack, 'Delivery', source.ref, '');
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Noncompliance: standard logging (v2) for another distribution', () => {
+      newDistribution(stack, 'Distribution');
+      const other = newDistribution(stack, 'OtherDistribution');
+      const source = newDeliverySource(stack, 'Source', other.distributionArn);
+      newDelivery(stack, 'Delivery', source.ref);
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Noncompliance: standard logging (v2) delivery source for connection logs', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      const source = newDeliverySource(
+        stack,
+        'Source',
+        distribution.distributionArn,
+        'CONNECTION_LOGS'
+      );
+      newDelivery(stack, 'Delivery', source.ref);
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Noncompliance: standard logging (v2) in a nested stack for a distribution with the same logical ID', () => {
+      newDistribution(stack, 'Distribution');
+      const nested = new NestedStack(stack, 'Nested');
+      const nestedDistribution = newDistribution(nested, 'Distribution');
+      const source = newDeliverySource(
+        nested,
+        'Source',
+        nestedDistribution.distributionArn
+      );
+      newDelivery(nested, 'Delivery', source.ref);
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Noncompliance: standard logging (v2) delivery with a condition', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      const source = newDeliverySource(
+        stack,
+        'Source',
+        distribution.distributionArn
+      );
+      const delivery = newDelivery(stack, 'Delivery', source.ref);
+      delivery.cfnOptions.condition = new CfnCondition(stack, 'EnableLogs', {
+        expression: Fn.conditionEquals('true', 'false'),
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+    test('Compliance: standard logging (v2) delivery that references the source', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      const source = newDeliverySource(
+        stack,
+        'Source',
+        distribution.distributionArn
+      );
+      newDelivery(stack, 'Delivery', source.ref);
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance: standard logging (v2) delivery that names the source', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      newDeliverySource(stack, 'Source', distribution.distributionArn);
+      newDelivery(stack, 'Delivery', 'Source-source');
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance: standard logging (v2) delivery defined before the source', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      newDelivery(stack, 'Delivery', 'Source-source');
+      newDeliverySource(stack, 'Source', distribution.distributionArn);
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance: standard logging (v2) with multiple delivery sources for the distribution', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      newDeliverySource(stack, 'Source1', distribution.distributionArn);
+      const source2 = newDeliverySource(
+        stack,
+        'Source2',
+        distribution.distributionArn
+      );
+      newDeliverySource(stack, 'Source3', distribution.distributionArn);
+      newDelivery(stack, 'Delivery', source2.ref);
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Compliance: standard logging (v2) delivery source with an Fn::Sub distribution ARN', () => {
+      const distribution = newDistribution(stack, 'Distribution');
+      const source = newDeliverySource(
+        stack,
+        'Source',
+        Fn.sub(
+          'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Id}',
+          { Id: distribution.distributionId }
+        )
+      );
+      newDelivery(stack, 'Delivery', source.ref);
       validateStack(stack, ruleId, TestType.COMPLIANCE);
     });
   });
