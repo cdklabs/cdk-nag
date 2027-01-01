@@ -10,6 +10,7 @@ import {
   APIGWAccessLogging,
   APIGWAssociatedWithWAF,
   APIGWAuthorization,
+  APIGWDataTraceDisabled,
   APIGWExecutionLoggingEnabled,
   APIGWRequestValidation,
 } from '../rules/apigw';
@@ -904,6 +905,15 @@ export class AwsSolutionsChecks extends NagPack {
         'In most cases an API needs to have an authentication and authorization implementation strategy. This includes using such approaches as IAM, Cognito User Pools, Custom authorizer, etc.',
       level: NagMessageLevel.ERROR,
       rule: APIGWAuthorization,
+      node: node,
+    });
+    this.applyRule({
+      ruleSuffixOverride: 'APIG5',
+      info: 'The API Gateway stage has data trace logging enabled.',
+      explanation:
+        'Data trace logging captures full request and response payloads, which can expose sensitive information such as authorization headers, credentials, and personal data in CloudWatch Logs. Disable data trace logging and use access logging for non-sensitive request metadata instead.',
+      level: NagMessageLevel.ERROR,
+      rule: APIGWDataTraceDisabled,
       node: node,
     });
     this.applyRule({

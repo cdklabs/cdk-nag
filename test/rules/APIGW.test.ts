@@ -15,13 +15,14 @@ import {
 import { CfnRoute, CfnStage as CfnV2Stage } from 'aws-cdk-lib/aws-apigatewayv2';
 import { CfnApi, CfnHttpApi } from 'aws-cdk-lib/aws-sam';
 import { CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
-import { Stack } from 'aws-cdk-lib/core';
+import { CfnParameter, Stack } from 'aws-cdk-lib/core';
 import { TestPack, TestType, validateStack, setActivePack } from './utils';
 import {
   APIGWAccessLogging,
   APIGWAssociatedWithWAF,
   APIGWAuthorization,
   APIGWCacheEnabledAndEncrypted,
+  APIGWDataTraceDisabled,
   APIGWDefaultThrottling,
   APIGWExecutionLoggingEnabled,
   APIGWRequestValidation,
@@ -35,6 +36,7 @@ const testPack = new TestPack([
   APIGWAssociatedWithWAF,
   APIGWAuthorization,
   APIGWCacheEnabledAndEncrypted,
+  APIGWDataTraceDisabled,
   APIGWExecutionLoggingEnabled,
   APIGWRequestValidation,
   APIGWSSLEnabled,
@@ -280,6 +282,159 @@ describe('Amazon API Gateway', () => {
         deployOptions: { cacheDataEncrypted: true, cachingEnabled: true },
       }).root.addMethod('ANY');
       validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+  });
+
+  describe('APIGWDataTraceDisabled: API Gateway stages do not have data trace logging enabled', () => {
+    const ruleId = 'APIGWDataTraceDisabled';
+
+    test('Noncompliance 1: REST API L2 with dataTraceEnabled true', () => {
+      new RestApi(stack, 'RestApi', {
+        deployOptions: { dataTraceEnabled: true },
+      }).root.addMethod('ANY');
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Noncompliance 2: CfnStage with dataTraceEnabled true on one method setting', () => {
+      new CfnStage(stack, 'RestApiStage', {
+        restApiId: 'foo',
+        stageName: 'prod',
+        methodSettings: [
+          {
+            httpMethod: '*',
+            resourcePath: '/*',
+            dataTraceEnabled: false,
+          },
+          {
+            httpMethod: 'GET',
+            resourcePath: '/items',
+            dataTraceEnabled: true,
+          },
+        ],
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Noncompliance 3: CfnDeployment with stageDescription dataTraceEnabled true', () => {
+      new CfnDeployment(stack, 'RestApiDeployment', {
+        restApiId: 'foo',
+        stageDescription: {
+          dataTraceEnabled: true,
+        },
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Noncompliance 4: CfnV2Stage with defaultRouteSettings dataTraceEnabled true', () => {
+      new CfnV2Stage(stack, 'WebSocketStageDefault', {
+        apiId: 'bar',
+        stageName: 'prod',
+        defaultRouteSettings: {
+          dataTraceEnabled: true,
+        },
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Noncompliance 5: CfnV2Stage with routeSettings dataTraceEnabled true', () => {
+      new CfnV2Stage(stack, 'WebSocketStageRoute', {
+        apiId: 'bar',
+        stageName: 'prod',
+        routeSettings: {
+          $default: {
+            dataTraceEnabled: true,
+          },
+        },
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Noncompliance 6: CfnDeployment with stageDescription methodSettings dataTraceEnabled true', () => {
+      new CfnDeployment(stack, 'RestApiDeploymentMethodSettings', {
+        restApiId: 'foo',
+        stageDescription: {
+          methodSettings: [
+            {
+              httpMethod: '*',
+              resourcePath: '/*',
+              dataTraceEnabled: true,
+            },
+          ],
+        },
+      });
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
+
+    test('Compliance 1: REST API L2 with dataTraceEnabled false', () => {
+      new RestApi(stack, 'RestApiFalse', {
+        deployOptions: { dataTraceEnabled: false },
+      }).root.addMethod('ANY');
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+
+    test('Compliance 2: REST API L2 with dataTraceEnabled omitted', () => {
+      new RestApi(stack, 'RestApiOmitted').root.addMethod('ANY');
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+
+    test('Compliance 3: CfnStage without methodSettings', () => {
+      new CfnStage(stack, 'RestApiStageEmpty', {
+        restApiId: 'foo',
+        stageName: 'prod',
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+
+    test('Compliance 4: CfnV2Stage with dataTraceEnabled false or omitted', () => {
+      new CfnV2Stage(stack, 'HttpApiStageOmitted', {
+        apiId: 'bar',
+        stageName: 'prod',
+      });
+      new CfnV2Stage(stack, 'WebSocketStageFalse', {
+        apiId: 'baz',
+        stageName: 'prod',
+        defaultRouteSettings: {
+          dataTraceEnabled: false,
+        },
+        routeSettings: {
+          $default: {
+            dataTraceEnabled: false,
+          },
+        },
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+
+    test('Compliance 5: CfnDeployment without stageDescription or dataTraceEnabled false', () => {
+      new CfnDeployment(stack, 'RestApiDeploymentOmitted', {
+        restApiId: 'foo',
+      });
+      new CfnDeployment(stack, 'RestApiDeploymentFalse', {
+        restApiId: 'bar',
+        stageDescription: {
+          dataTraceEnabled: false,
+        },
+      });
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+
+    test('Validation error: CfnStage with non-primitive dataTraceEnabled token', () => {
+      const param = new CfnParameter(stack, 'EnableDataTrace', {
+        type: 'String',
+        default: 'false',
+      });
+      new CfnStage(stack, 'RestApiStageToken', {
+        restApiId: 'foo',
+        stageName: 'prod',
+        methodSettings: [
+          {
+            httpMethod: '*',
+            resourcePath: '/*',
+            dataTraceEnabled: param.valueAsString as unknown as boolean,
+          },
+        ],
+      });
+      validateStack(stack, ruleId, TestType.ERROR);
     });
   });
 
