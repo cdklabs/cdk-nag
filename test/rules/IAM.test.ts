@@ -307,6 +307,31 @@ describe('AWS Identity and Access Management Service (AWS IAM)', () => {
       );
       validateStack(stack, ruleId, TestType.COMPLIANCE);
     });
+    test('Compliance 2: all actions on a scoped resource are not admin access', () => {
+      new ManagedPolicy(stack, 'ManagedPolicy').addStatements(
+        new PolicyStatement({
+          effect: Effect.ALLOW,
+          actions: ['*'],
+          resources: ['arn:aws:s3:::examplebucket/*'],
+        })
+      );
+      validateStack(stack, ruleId, TestType.COMPLIANCE);
+    });
+    test('Noncompliance 5: all actions on wildcard ARN', () => {
+      new ManagedPolicy(stack, 'ManagedPolicy').addStatements(
+        new PolicyStatement({
+          effect: Effect.ALLOW,
+          actions: ['*'],
+          resources: ['arn:*'],
+        }),
+        new PolicyStatement({
+          effect: Effect.ALLOW,
+          actions: ['*'],
+          resources: ['arn:*:*:*:*:*'],
+        })
+      );
+      validateStack(stack, ruleId, TestType.NON_COMPLIANCE);
+    });
   });
 
   describe('IAMPolicyNoStatementsWithFullAccess: IAM policies do not grant full access', () => {
