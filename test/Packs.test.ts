@@ -65,6 +65,7 @@ describe('Check NagPack Details', () => {
         'AwsSolutions-APIG1',
         'AwsSolutions-APIG2',
         'AwsSolutions-APIG4',
+        'AwsSolutions-APIG5',
         'AwsSolutions-APIG6',
         'AwsSolutions-AS1',
         'AwsSolutions-AS2',
